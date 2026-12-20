@@ -35,7 +35,7 @@ document.getElementById("backup-export-btn").addEventListener("click", () => {
     try {
         const data = snapshot();
         validate(data);
-        const backup = { format: "mead-helper-backup", schemaVersion: 1, appVersion: "2.0.0", exportedAt: new Date().toISOString(), data };
+        const backup = { format: "mead-helper-backup", schemaVersion: 1, appVersion: "2.1.0", exportedAt: new Date().toISOString(), data };
         const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
         const a = document.createElement("a");
         a.href = url;

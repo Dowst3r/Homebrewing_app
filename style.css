@@ -638,14 +638,65 @@ body.theme-dark .delete-btn {
 }
 
 
+#fermentation_debug:empty,
+#ft_query_output:empty {
+    display: none;
+}
+
+#ft_query_output {
+    font: inherit;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+}
+
+.gompertz-summary {
+    margin-top: 1rem;
+    padding: 0.9rem;
+    border: 1px solid var(--border);
+    border-inline-start: 4px solid var(--accent);
+    border-radius: 0.8rem;
+    line-height: 1.45;
+}
+
+.gompertz-summary h3 {
+    margin: 0;
+}
+
+#gompertz-result {
+    white-space: pre-line;
+    font-variant-numeric: tabular-nums;
+    margin: 0.5rem 0;
+}
+
+.gompertz-summary summary {
+    cursor: pointer;
+    padding-block: 0.6rem;
+    font-weight: 600;
+}
+
+.brew-equations {
+    overflow-wrap: anywhere;
+    font-size: 0.94rem;
+}
+
+.brew-equations .formula {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.7;
+}
+
 .charts-wrap {
     margin-top: 18px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: 14px;
 }
 
 .chart-card {
+    min-width: 0;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 18px;
@@ -664,6 +715,12 @@ body.theme-dark .delete-btn {
 .chart-card canvas {
     width: 100% !important;
     height: calc(100% - 30px) !important;
+}
+
+@media (max-width: 420px) {
+    .charts-wrap { padding: 0.45rem; }
+    .chart-card { padding: 0.65rem; }
+    .chart-title { font-size: 0.875rem; }
 }
 
 
@@ -1341,6 +1398,31 @@ body.theme-pink #theme-toggle {
         break-inside: avoid;
         page-break-inside: avoid;
         margin-bottom: 12px;
+    }
+
+    .help-print-page .help-content {
+        display: block;
+    }
+
+    .help-print-page .help-card {
+        font-size: 10.5pt;
+        padding: 10pt 14pt;
+    }
+
+    .help-print-page .brew-equations {
+        font-size: inherit;
+    }
+
+    .help-print-page .formula {
+        break-inside: avoid;
+    }
+
+    .help-print-page #mead-recipe .help-image {
+        max-height: 59mm;
+    }
+
+    .help-print-page .help-card p {
+        margin-block: 8pt;
     }
 
     .help-card h3 {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "mead-helper-v7"; // change to next number to indicate new version to software!!!!!
+const CACHE_NAME = "mead-helper-v8";
 
 const PRECACHE_URLS = [
     "./",
@@ -8,6 +8,7 @@ const PRECACHE_URLS = [
     "./theme.js",
     "./backup.js",
     "./fermentation.js",
+    "./gompertz.js",
     "./meadMath.js",
     "./timeDuration.js",
     "./manifest.json",
@@ -31,7 +32,6 @@ const PRECACHE_URLS = [
     "./help/images/time-between-dates.png"
 ];
 
-// ./backup.js to the existing PRECACHE_URLS list. Keep all existing assets.
 const INDEX_URL = new URL("./index.html", self.registration.scope).toString();
 
 self.addEventListener("install", event => {

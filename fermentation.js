@@ -1,6 +1,8 @@
 // fermentation.js (MODULE)
 import { abvHmrc, F_SP, Y_XS, MW_CO2, MW_ETH, RHO_ETH } from "./meadMath.js";
 import { durationBetween, makeLocalDate } from "./timeDuration.js";
+import { fitGompertz } from "./gompertz.js";
+import { gompertzEquations } from "./help/helpContent.js";
 
 const RHO_ETH_kg_L = RHO_ETH / 1000;
 
@@ -8,7 +10,9 @@ const RHO_ETH_kg_L = RHO_ETH / 1000;
 function num(id) {
     const el = document.getElementById(id);
     if (!el) return NaN;
-    const v = parseFloat(String(el.value).trim());
+    const raw = el.value.trim();
+    if (!raw) return NaN;
+    const v = Number(raw);
     return Number.isFinite(v) ? v : NaN;
 }
 
@@ -134,10 +138,11 @@ function applyThemeToChart(chart) {
     const border = getCssVar("--border", "rgba(0,0,0,0.15)");
 
     chart.data.datasets.forEach(ds => {
-        ds.borderColor = accent;
-        ds.pointBackgroundColor = accent;
-        ds.pointBorderColor = accent;
-        ds.backgroundColor = hexToRgba(accent, 0.15);
+        const colour = ds.showLine === false ? text : accent;
+        ds.borderColor = colour;
+        ds.pointBackgroundColor = colour;
+        ds.pointBorderColor = colour;
+        ds.backgroundColor = ds.showLine === false ? text : hexToRgba(accent, 0.15);
     });
 
     // Edit the plain configuration, rather than copying Chart.js option proxies.
@@ -605,12 +610,24 @@ function makeLineChart(canvasId, labelText) {
 function ensureCharts() {
     if (charts) return;
     charts = {
+        sgGompertz: makeLineChart("sgGompertzChart", "Estimated SG"),
+        abvGompertz: makeLineChart("abvGompertzChart", "Estimated ABV (%)"),
         sgShape: makeLineChart("sgShapeChart", "SG"),
         abvShape: makeLineChart("abvShapeChart", "ABV (%)"),
         sgMonod: makeLineChart("sgMonodChart", "SG"),
         yeastMonod: makeLineChart("yeastMonodChart", "Yeast (g/L)"),
         abvMonod: makeLineChart("abvMonodChart", "ABV (%)"),
     };
+    if (charts.sgGompertz && charts.abvGompertz) {
+        for (const chart of [charts.sgGompertz, charts.abvGompertz]) {
+            Object.assign(chart.data.datasets[0], { pointRadius: 0, pointStyle: "line", tension: 0 });
+            chart.config.options.plugins.legend = { labels: { usePointStyle: true } };
+        }
+        charts.sgGompertz.data.datasets.push({
+            label: "Readings", data: [], showLine: false,
+            pointRadius: 4, pointHoverRadius: 6, clip: false, order: -1
+        });
+    }
     applyThemeToCharts();
 }
 
@@ -628,18 +645,61 @@ function updateChart(chart, x, y) {
 }
 
 
-// ---------- debug helper (shows messages in the fermentation screen) ----------
+// ---------- Status beside the calculate button ----------
+const fermentationStatus = document.getElementById("fermentation_debug");
 function setFermentationDebug(msg) {
-    let el = document.getElementById("fermentation_debug");
-    if (!el) {
-        el = document.createElement("pre");
-        el.id = "fermentation_debug";
-        el.className = "result_box";
-        el.style.marginTop = "12px";
-        const btn = document.getElementById("fermentation_tracking_button");
-        if (btn && btn.parentElement) btn.parentElement.appendChild(el);
+    fermentationStatus.textContent = msg;
+}
+
+const gompertzResult = document.getElementById("gompertz-result");
+const queryOutput = document.getElementById("ft_query_output");
+document.getElementById("gompertz-equations").innerHTML = gompertzEquations;
+
+function clearGompertz(message) {
+    gompertzResult.textContent = message;
+    if (!charts) return;
+    for (const chart of [charts.sgGompertz, charts.abvGompertz]) {
+        if (!chart) continue;
+        chart.data.datasets.forEach(dataset => { dataset.data = []; });
+        chart.update("none");
+        chart.canvas.parentElement.hidden = true;
     }
-    if (el) el.textContent = String(msg);
+}
+
+function showGompertz(fit, days, readings, grid) {
+    if (fit.error) {
+        clearGompertz(fit.error);
+        return;
+    }
+    const description = {
+        assumed: "Two readings · Zero lag assumed.",
+        fitted: `Three readings · Estimated lag ${fit.lag.toFixed(2)} days.`,
+        approximate: "Approximate · The curve cannot match all three readings with a lag of zero or more. It uses both later readings and assumes zero lag."
+    };
+    const speed = (fit.rate * 1000).toLocaleString(undefined, { maximumSignificantDigits: 3 });
+    gompertzResult.textContent = [
+        description[fit.mode],
+        `Peak drop ${speed} gravity points/day · k = ${Number(fit.k.toPrecision(4))} per day.`,
+        "Assumed dry SG 0.996. A curve cannot confirm fermentation is complete."
+    ].join("\n");
+    for (const chart of [charts.sgGompertz, charts.abvGompertz]) {
+        if (chart.canvas.parentElement.hidden) {
+            chart.canvas.parentElement.hidden = false;
+            chart.resize();
+        }
+    }
+    charts.sgGompertz.data.datasets[1].data = days.map((x, i) => ({ x, y: readings[i] }));
+    const gravity = grid.map(fit.sgAt);
+    updateChart(charts.sgGompertz, grid, gravity);
+    updateChart(charts.abvGompertz, grid, gravity.map(sg => abvHmrc(readings[0], sg)));
+}
+
+function gompertzPrediction(fit, day, start) {
+    if (fit.error) return "Modified Gompertz unavailable. " + fit.error + "\n";
+    const sg = fit.sgAt(day);
+    const abv = abvHmrc(start, sg);
+    const label = fit.mode === "approximate" ? " (approximate)" : "";
+    return `Modified Gompertz${label}\nSG = ${sg.toFixed(4)} · ABV = ${abv.toFixed(2)}%\n\n`;
 }
 
 // ---------- main click handler ----------
@@ -652,6 +712,7 @@ if (!fermentationBtn) {
     fermentationBtn.addEventListener("click", () => {
         try {
             setFermentationDebug(""); // clear
+            queryOutput.textContent = "";
 
             ensureCharts();
 
@@ -677,10 +738,7 @@ if (!fermentationBtn) {
             const tEnd = num("predict_day_tracking");
 
             if (![SG0, SG2, VmeadL, yeastMassG, t2, tEnd].every(Number.isFinite)) {
-                setFermentationDebug(
-                    `Bad inputs:\nSG0=${SG0}\nSG2=${SG2}\nV=${VmeadL}\nyeast=${yeastMassG}\nt2=${t2}\ntEnd=${tEnd}`
-                );
-                return;
+                throw new Error("Check the starting SG, second SG and day, volume, yeast mass and graph end day.");
             }
 
             if (VmeadL <= 0 || yeastMassG <= 0 ||
@@ -718,32 +776,25 @@ if (!fermentationBtn) {
             const SG_MIN = 0.996;
             const SG_MAX = Math.max(...sgMeas);
 
+            const gompertzFit = fitGompertz(tMeas, sgMeas, SG_MIN);
             const fit = fitLogisticBestFit(tMeas, sgMeas, SG_MIN, SG_MAX, rand);
-            let tGrid = linspace(0, tEnd, 400);
+            let tGrid = linspace(0, Math.max(tEnd, ...tMeas), 400);
             tGrid = Array.from(new Set([...tGrid, ...tMeas])).sort((a, b) => a - b);
 
             // ---- Pre-compute query time in days (so Monod sim can cover it even if tEnd is smaller) ----
-            let tQueryDaysForSim = NaN;
-
-            const day0_forSim = readLocalDateTimeAmpm("ft_day0_date", "ft_day0_hour", "ft_day0_min", "ft_day0_sec", "ft_day0_ampm");
-            const query_forSim = readLocalDateTimeAmpm("ft_query_date", "ft_query_hour", "ft_query_min", "ft_query_sec", "ft_query_ampm");
-            const dur_forSim = durationBetween(day0_forSim, query_forSim);
-
-            if (!dur_forSim?.error && !dur_forSim?.swapped &&
-                Number.isFinite(dur_forSim?.totalDays)) {
-                tQueryDaysForSim = dur_forSim.totalDays;
-            }
+            const queryRequested = getStr("ft_day0_date") || getStr("ft_query_date");
+            const day0 = readLocalDateTimeAmpm("ft_day0_date", "ft_day0_hour", "ft_day0_min", "ft_day0_sec", "ft_day0_ampm");
+            const query = readLocalDateTimeAmpm("ft_query_date", "ft_query_hour", "ft_query_min", "ft_query_sec", "ft_query_ampm");
+            const dur = durationBetween(day0, query);
+            const tQueryDaysForSim = dur.error || dur.swapped ? 0 : dur.totalDays;
 
             // ---- Stable ODE simulation grid (decoupled from plotting) ----
             const dtSim = 0.01; // days
-            const tSimEnd = Math.max(
-                tEnd,
-                ...tMeas,
-                Number.isFinite(tQueryDaysForSim) ? tQueryDaysForSim : 0
-            );
+            const tSimEnd = Math.max(tEnd, ...tMeas, tQueryDaysForSim);
             const nSim = Math.max(2, Math.ceil(tSimEnd / dtSim) + 1);
             const tSim = linspace(0, tSimEnd, nSim);
 
+            showGompertz(gompertzFit, tMeas, sgMeas, tGrid);
             if (fit) {
                 const sgShapeSim = tSim.map(t => clamp(logisticSGDec(t, fit.k, fit.t0, SG_MIN, SG_MAX), SG_MIN, 1.5));
                 const abvShapeSim = sgShapeSim.map(sg => abvHmrc(SG0, sg));
@@ -754,6 +805,8 @@ if (!fermentationBtn) {
                 updateChart(charts.sgShape, tGrid, sgShapePlot);
                 updateChart(charts.abvShape, tGrid, abvShapePlot);
             } else {
+                updateChart(charts.sgShape, [], []);
+                updateChart(charts.abvShape, [], []);
                 setFermentationDebug("Shape-fit could not be computed from the points provided.");
             }
 
@@ -789,15 +842,10 @@ if (!fermentationBtn) {
 
 
             // ---- Date/time query output ----
-            const outEl = document.getElementById("ft_query_output");
-            if (outEl) {
-                const day0 = readLocalDateTimeAmpm("ft_day0_date", "ft_day0_hour", "ft_day0_min", "ft_day0_sec", "ft_day0_ampm");
-                const query = readLocalDateTimeAmpm("ft_query_date", "ft_query_hour", "ft_query_min", "ft_query_sec", "ft_query_ampm");
-
-                const dur = durationBetween(day0, query);
-
+            const outEl = queryOutput;
+            if (queryRequested) {
                 if (dur?.error) {
-                    outEl.textContent = `Date/time query error: ${dur.error}`;
+                    outEl.textContent = "Choose both dates and valid times for a prediction, or leave both dates blank for graphs only.";
                 } else if (dur.swapped) {
                     outEl.textContent = 'Choose a query date on or after Day 0.';
                 } else {
@@ -820,28 +868,34 @@ if (!fermentationBtn) {
                     const sWord = (dur.seconds === 1) ? "second" : "seconds";
 
                     outEl.textContent =
-                        `Time between Day 0 and Query is:\n` +
-                        `${dur.days} days, ${dur.hours} hours, ${dur.minutes} minutes, and ${dur.seconds} ${sWord}\n\n` +
+                        `Estimates for Day ${Number(totals.daysStr)}\n\n` +
+                        gompertzPrediction(gompertzFit, tQueryDays, SG0) +
+                        (Number.isFinite(sgShapeAt)
+                            ? `Shape fit\nSG = ${sgShapeAt.toFixed(4)} · ABV = ${abvShapeAt.toFixed(2)}%\n\n`
+                            : `Shape fit unavailable.\n\n`) +
+                        `Monod\nSG = ${sgMonodAt.toFixed(4)} · ABV = ${abvMonodAt.toFixed(2)}%\n` +
+                        `Yeast concentration = ${yeastAt.toFixed(4)} g/L\n\n` +
+                        `Time since Day 0\n` +
+                        `${dur.days} days, ${dur.hours} hours, ${dur.minutes} minutes, ${dur.seconds} ${sWord}\n` +
                         `${totals.daysStr} days\n` +
                         `${totals.hoursStr} hours\n` +
                         `${totals.minutesStr} minutes\n` +
-                        `${totals.secondsStr} seconds\n\n` +
-                        `--- Predictions at t = ${totals.daysStr} days ---\n` +
-                        (Number.isFinite(sgShapeAt)
-                            ? `Shape fit: SG = ${sgShapeAt.toFixed(4)}, ABV = ${abvShapeAt.toFixed(2)}%\n`
-                            : `Shape fit: (not available — need at least 2 points)\n`) +
-                        `Monod:     SG = ${sgMonodAt.toFixed(4)}, ABV = ${abvMonodAt.toFixed(2)}%\n` +
-                        `Monod yeast concentration: ${yeastAt.toFixed(4)} g/L`;
+                        `${totals.secondsStr} seconds`;
                 }
             }
 
             // If we got here, it worked
-            if (!document.getElementById("fermentation_debug")?.textContent) {
+            if (!fermentationStatus.textContent) {
                 setFermentationDebug("✅ Graphs updated.");
             }
         } catch (e) {
+            clearGompertz("Check the readings and calculate again.");
+            if (charts) {
+                for (const chart of [charts.sgShape, charts.abvShape, charts.sgMonod, charts.yeastMonod, charts.abvMonod]) {
+                    updateChart(chart, [], []);
+                }
+            }
             setFermentationDebug(`❌ Error:\n${e?.message || e}`);
-            console.error(e);
         }
     });
 }

@@ -16,7 +16,7 @@
 <body>
   <div class="app">
     <header class="app-header">
-      <h1>Mead Helper - v2.0.1</h1>
+      <h1>Mead Helper - v2.1.0</h1>
       <button id="theme-toggle" class="icon-button" aria-label="Open settings">
         <span class="settings-gear" aria-hidden="true"></span>
       </button>
@@ -313,9 +313,11 @@
     <section id="screen-fermentation-tracking" class="screen">
       <button class="back-home">← Home</button>
       <h2>Fermentation Tracking</h2>
+      <p>Use your starting gravity and one later reading. A third reading is optional for all three models.</p>
 
       <!-- Date/time query (Day 0 and query time) -->
-      <h3 class="subhead">Date/Time Query</h3>
+      <h3 class="subhead">Date and time (optional)</h3>
+      <p class="field-help">Choose both dates to estimate SG and ABV at a particular time. Leave both blank for graphs only.</p>
 
       <label>Day 0 date
         <input id="ft_day0_date" type="date">
@@ -363,7 +365,7 @@
         </label>
       </div>
 
-      <pre id="ft_query_output" class="result_box"></pre>
+      <h3 class="subhead">Gravity readings</h3>
       
       <label>Starting SG
         <input id="starting_sg_tracking" value="1.071" inputmode="decimal">
@@ -373,15 +375,15 @@
         <input id="second_sg_tracking" value="1.06" inputmode="decimal">
       </label>
       
-      <label>Time for 2<sup>nd</sup> SG reading
+      <label>Days since Day 0 at the second reading
         <input id="second_day_tracking" value="12.8993" inputmode="decimal">
       </label>
       
-      <label>3<sup>rd</sup> SG (if no 3<sup>rd</sup> point then leave blank)
+      <label>Third SG (optional)
         <input id="third_sg_tracking" inputmode="decimal">
       </label>
 
-      <label>Time for 3<sup>rd</sup> SG reading (if no 3<sup>rd</sup> point then leave blank)
+      <label>Days since Day 0 at the third reading (optional)
         <input id="third_day_tracking" inputmode="decimal">
       </label>
       
@@ -398,10 +400,29 @@
       </label>
       
       <button id="fermentation_tracking_button" class="Calculate_buttons">Calculate Fermentation</button>
+
+      <p id="fermentation_debug" role="status"></p>
+      <pre id="ft_query_output" class="result_box" aria-live="polite"></pre>
+      <div class="gompertz-summary">
+        <h3>Modified Gompertz</h3>
+        <p id="gompertz-result" role="status">This curve estimates how specific gravity falls over time. It assumes a dry finish at SG 0.996.</p>
+        <details>
+          <summary>How the curve works</summary>
+          <div id="gompertz-equations"></div>
+        </details>
+      </div>
       
-      <section class="charts-wrap" aria-label="Fermentation_graphs">
+      <section class="charts-wrap" aria-label="Fermentation graphs">
 
           <!--Graphs-->
+          <div class="chart-card" hidden>
+            <h3 class="chart-title">SG vs days · Modified Gompertz</h3>
+            <canvas id="sgGompertzChart" role="img" aria-label="Estimated specific gravity and measured readings by day"></canvas>
+          </div>
+          <div class="chart-card" hidden>
+            <h3 class="chart-title">ABV vs days · Modified Gompertz</h3>
+            <canvas id="abvGompertzChart" role="img" aria-label="Estimated alcohol by volume by day"></canvas>
+          </div>
           <!-- Shape fitting -->
           <div class="chart-card">
             <h3 class="chart-title">SG vs Time (Shape fit)</h3>
@@ -652,9 +673,6 @@
     <ul>
       <li>PDF download on help page produces a nicer document.</li>
       <li>Adding a fruit/vegetable database that includes informtation on when and where they are in-season.</li>
-    </ul>
-    <h3>2.0.2</h3>
-    <ul>
       <li>How backsweetening changes the ABV of the mead.</li>
       <li>Database of common and popular homebrews (mainly for meads).</li>
     </ul>
@@ -663,6 +681,15 @@
     <div class="version-history">
 
       <details class="version-details" open>
+        <summary>Version 2.1.0</summary>
+        <ul>
+          <li>Added Modified Gompertz alongside Shape fit and Monod using the same two or three readings.</li>
+          <li>Added SG and ABV graphs, measured gravity markers and estimates for a chosen date.</li>
+          <li>Added an offline guide to the equations, symbols and assumptions behind each Gompertz estimate.</li>
+        </ul>
+      </details>
+
+      <details class="version-details">
         <summary>Version 2.0.1</summary>
         <ul>
           <li>Corrected Pretty pink gear and navigation colours.</li>
@@ -674,7 +701,7 @@
         </ul>
       </details>
 
-      <details class="version-details" open>
+      <details class="version-details">
         <summary>Version 2.0.0</summary>
         <ul>
           <li>Replaced the recipe's fermentable percentage with an adjustable biomass yield Yₓₛ.</li>
