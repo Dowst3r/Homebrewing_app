@@ -16,7 +16,7 @@
 <body>
   <div class="app">
     <header class="app-header">
-      <h1>Mead Helper - v2.1.0</h1>
+      <h1>Mead Helper - v2.1.1</h1>
       <button id="theme-toggle" class="icon-button" aria-label="Open settings">
         <span class="settings-gear" aria-hidden="true"></span>
       </button>
@@ -406,10 +406,6 @@
       <div class="gompertz-summary">
         <h3>Modified Gompertz</h3>
         <p id="gompertz-result" role="status">This curve estimates how specific gravity falls over time. It assumes a dry finish at SG 0.996.</p>
-        <details>
-          <summary>How the curve works</summary>
-          <div id="gompertz-equations"></div>
-        </details>
       </div>
       
       <section class="charts-wrap" aria-label="Fermentation graphs">
@@ -681,11 +677,18 @@
     <div class="version-history">
 
       <details class="version-details" open>
+        <summary>Version 2.1.1</summary>
+        <ul>
+          <li>Simplified fermentation results and the help guide. The tracker now explains its estimates in plain language.</li>
+        </ul>
+      </details>
+
+      <details class="version-details">
         <summary>Version 2.1.0</summary>
         <ul>
           <li>Added Modified Gompertz alongside Shape fit and Monod using the same two or three readings.</li>
           <li>Added SG and ABV graphs, measured gravity markers and estimates for a chosen date.</li>
-          <li>Added an offline guide to the equations, symbols and assumptions behind each Gompertz estimate.</li>
+          <li>Added offline help for using the new tracker.</li>
         </ul>
       </details>
 

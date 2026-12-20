@@ -2,7 +2,6 @@
 import { abvHmrc, F_SP, Y_XS, MW_CO2, MW_ETH, RHO_ETH } from "./meadMath.js";
 import { durationBetween, makeLocalDate } from "./timeDuration.js";
 import { fitGompertz } from "./gompertz.js";
-import { gompertzEquations } from "./help/helpContent.js";
 
 const RHO_ETH_kg_L = RHO_ETH / 1000;
 
@@ -653,7 +652,6 @@ function setFermentationDebug(msg) {
 
 const gompertzResult = document.getElementById("gompertz-result");
 const queryOutput = document.getElementById("ft_query_output");
-document.getElementById("gompertz-equations").innerHTML = gompertzEquations;
 
 function clearGompertz(message) {
     gompertzResult.textContent = message;
@@ -672,15 +670,15 @@ function showGompertz(fit, days, readings, grid) {
         return;
     }
     const description = {
-        assumed: "Two readings · Zero lag assumed.",
-        fitted: `Three readings · Estimated lag ${fit.lag.toFixed(2)} days.`,
-        approximate: "Approximate · The curve cannot match all three readings with a lag of zero or more. It uses both later readings and assumes zero lag."
+        assumed: "With two readings, the estimate assumes no delay before fermentation starts.",
+        fitted: `Your three readings suggest a starting delay of ${Number(fit.lag.toFixed(2))} days.`,
+        approximate: "Approximate · The curve cannot match all three readings. It uses both later readings and assumes no starting delay."
     };
     const speed = (fit.rate * 1000).toLocaleString(undefined, { maximumSignificantDigits: 3 });
     gompertzResult.textContent = [
         description[fit.mode],
-        `Peak drop ${speed} gravity points/day · k = ${Number(fit.k.toPrecision(4))} per day.`,
-        "Assumed dry SG 0.996. A curve cannot confirm fermentation is complete."
+        `Fastest estimated drop of ${speed} gravity points per day.`,
+        "Assumes a dry finish at SG 0.996. This estimate cannot confirm fermentation is complete."
     ].join("\n");
     for (const chart of [charts.sgGompertz, charts.abvGompertz]) {
         if (chart.canvas.parentElement.hidden) {
@@ -699,7 +697,7 @@ function gompertzPrediction(fit, day, start) {
     const sg = fit.sgAt(day);
     const abv = abvHmrc(start, sg);
     const label = fit.mode === "approximate" ? " (approximate)" : "";
-    return `Modified Gompertz${label}\nSG = ${sg.toFixed(4)} · ABV = ${abv.toFixed(2)}%\n\n`;
+    return `Modified Gompertz${label}\nSG ${sg.toFixed(4)} · ${abv.toFixed(2)}% ABV\n\n`;
 }
 
 // ---------- main click handler ----------
@@ -871,10 +869,10 @@ if (!fermentationBtn) {
                         `Estimates for Day ${Number(totals.daysStr)}\n\n` +
                         gompertzPrediction(gompertzFit, tQueryDays, SG0) +
                         (Number.isFinite(sgShapeAt)
-                            ? `Shape fit\nSG = ${sgShapeAt.toFixed(4)} · ABV = ${abvShapeAt.toFixed(2)}%\n\n`
+                            ? `Shape fit\nSG ${sgShapeAt.toFixed(4)} · ${abvShapeAt.toFixed(2)}% ABV\n\n`
                             : `Shape fit unavailable.\n\n`) +
-                        `Monod\nSG = ${sgMonodAt.toFixed(4)} · ABV = ${abvMonodAt.toFixed(2)}%\n` +
-                        `Yeast concentration = ${yeastAt.toFixed(4)} g/L\n\n` +
+                        `Monod\nSG ${sgMonodAt.toFixed(4)} · ${abvMonodAt.toFixed(2)}% ABV\n` +
+                        `Yeast concentration ${yeastAt.toFixed(4)} g/L\n\n` +
                         `Time since Day 0\n` +
                         `${dur.days} days, ${dur.hours} hours, ${dur.minutes} minutes, ${dur.seconds} ${sWord}\n` +
                         `${totals.daysStr} days\n` +

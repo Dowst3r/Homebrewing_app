@@ -668,26 +668,6 @@ body.theme-dark .delete-btn {
     margin: 0.5rem 0;
 }
 
-.gompertz-summary summary {
-    cursor: pointer;
-    padding-block: 0.6rem;
-    font-weight: 600;
-}
-
-.brew-equations {
-    overflow-wrap: anywhere;
-    font-size: 0.94rem;
-}
-
-.brew-equations .formula {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 0.6rem;
-    padding: 0.7rem;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.7;
-}
-
 .charts-wrap {
     margin-top: 18px;
     display: grid;
@@ -1407,14 +1387,6 @@ body.theme-pink #theme-toggle {
     .help-print-page .help-card {
         font-size: 10.5pt;
         padding: 10pt 14pt;
-    }
-
-    .help-print-page .brew-equations {
-        font-size: inherit;
-    }
-
-    .help-print-page .formula {
-        break-inside: avoid;
     }
 
     .help-print-page #mead-recipe .help-image {

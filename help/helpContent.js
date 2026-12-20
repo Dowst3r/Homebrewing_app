@@ -1,34 +1,6 @@
 // This is the single source of truth for the in-app help page and the generated PDF.
 // Edit this file when you want to update the help text for a new app version.
 
-// Reused in the tracker, searchable help and the downloadable guide.
-export const gompertzEquations = `
-    <div class="brew-equations">
-        <p><strong>Two readings</strong> give a starting SG and one change. The app sets the lag parameter to zero and estimates the rate. <strong>Three readings</strong> can also estimate lag. If no non-negative lag fits both changes, the app labels the result approximate and fits a zero-lag curve to both.</p>
-        <p><strong>Gravity over time</strong></p>
-        <p class="formula">
-            G(t) = exp(−exp(1 + k(λ − t)))<br>
-            A = (SG₀ − SG<sub>dry</sub>) / (1 − G(0))<br>
-            SG(t) = SG₀ − A[G(t) − G(0)]<br>
-            R = A × k / e
-        </p>
-        <p><strong>t</strong> is time in days from Day 0. <strong>SG₀</strong> is your starting specific gravity. <strong>SG(t)</strong> is its estimate on day t. <strong>SG<sub>dry</sub></strong> is the assumed dry limit of 0.996, before any back-sweetening.</p>
-        <p><strong>G(t)</strong> is the unitless Gompertz curve. Subtracting its Day 0 value and scaling by <strong>A</strong> makes the estimate start at your reading and approach the dry limit. <strong>exp(x)</strong> means e<sup>x</sup>, where <strong>e</strong> is about 2.718.</p>
-        <p><strong>k</strong> controls steepness (per day). <strong>λ</strong> is the curve’s lag parameter in days. It cannot tell you exactly when yeast became active. <strong>R</strong> is the fastest estimated fall in SG per day. One gravity point is 0.001 SG.</p>
-        <p><strong>Alcohol at the same time</strong></p>
-        <p class="formula">
-            s = SG − 1<br>
-            P(SG) = 258.6s / [1 + (227.1 / 258.2)s]<br>
-            OE = P(SG₀) &nbsp; AE = P(SG(t))<br>
-            ABW = 0.8192(OE − AE) / (2.0665 − 0.010665 OE)<br>
-            ABV = ABW × SG(t) / 0.7907
-        </p>
-        <p><strong>P(SG)</strong> converts specific gravity to degrees Plato using its difference from 1, called <strong>s</strong>. <strong>OE</strong> is original extract and <strong>AE</strong> is apparent extract at time t. <strong>ABW</strong> and <strong>ABV</strong> are percentages of alcohol by weight and by volume.</p>
-        <p><strong>Example</strong> · With SG 1.071 on Day 0 and 1.060 on Day 12.8993, the curve estimates SG 1.0599 and 1.50% ABV on Day 13.</p>
-        <p>Monod estimates yeast and sugar concentrations. Modified Gompertz fits the gravity readings directly, so it needs no separate biomass yield. A forecast cannot confirm that fermentation has finished or that a batch is ready to bottle.</p>
-    </div>
-`;
-
 export const helpSections = [
     {
         id: 'settings-backups',
@@ -82,7 +54,8 @@ export const helpSections = [
         bodyHtml: `
             <p>Enter your starting SG, one later SG and the elapsed days. Leave both third-reading boxes empty unless you already have a third reading. Count both times from Day 0. For example, 36 hours is 1.5 days.</p>
             <p>Choose both dates for a prediction at a particular time, or leave both blank for graphs only. On the SG graph, dots mark readings and the line shows the estimate. A flat or rising SG, or one at or below 0.996, cannot give a falling Gompertz curve with this dry limit.</p>
-            ${gompertzEquations}
+            <p>With two readings, Modified Gompertz assumes no starting delay. A third reading can help estimate that delay. If the curve cannot match all three readings, the tracker labels the result approximate.</p>
+            <p>All three models give estimates. The actual brew may finish above or below the assumed dry gravity of 0.996. A graph cannot confirm that fermentation has finished or that the batch is ready to bottle.</p>
         `,
     },
     {
