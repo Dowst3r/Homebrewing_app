@@ -1200,6 +1200,7 @@ function exportAllRecipesToPdf(recipes) {
 function saveRecipeDb() {
     const saved = storeDatabase(RECIPE_DB_KEY, recipeDb);
     if (!saved) recipeDb = loadRecipeDb();
+    else window.dispatchEvent(new Event("mead-recipes-saved"));
     return saved;
 }
 

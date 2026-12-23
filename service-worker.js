@@ -1,4 +1,4 @@
-const CACHE_NAME = "mead-helper-v9";
+const CACHE_NAME = "mead-helper-v10";
 
 const PRECACHE_URLS = [
     "./",
@@ -7,6 +7,7 @@ const PRECACHE_URLS = [
     "./app.js",
     "./theme.js",
     "./backup.js",
+    "./jarvis-wifi.js",
     "./fermentation.js",
     "./gompertz.js",
     "./meadMath.js",

@@ -1405,3 +1405,21 @@ body.theme-pink #theme-toggle {
         max-height: 90mm;
     }
 }
+
+#jarvis-panel [hidden] { display: none !important; }
+#jarvis-panel summary { line-height: 1.7; }
+#jarvis-badge {
+    float: right;
+    margin-left: .25rem;
+    font-size: .8rem;
+    padding: .1rem .55rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--bg);
+}
+#jarvis-panel p, #jarvis-panel li { line-height: 1.45; font-size: .95rem; }
+#jarvis-panel ol { padding-left: 1.3rem; }
+#jarvis-panel li + li { margin-top: .45rem; }
+#jarvis-panel input { display: block; width: 100%; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+#jarvis-panel button:disabled { opacity: .6; }
+#jarvis-status { margin-top: 1rem; font-weight: 600; }

@@ -16,7 +16,7 @@
 <body>
   <div class="app">
     <header class="app-header">
-      <h1>Mead Helper - v2.1.1</h1>
+      <h1>Mead Helper - v2.2.0</h1>
       <button id="theme-toggle" class="icon-button" aria-label="Open settings">
         <span class="settings-gear" aria-hidden="true"></span>
       </button>
@@ -617,6 +617,29 @@
   <section id="screen-recipe-database" class="screen">
   <h2>Saved Recipes</h2>
   <button class="back-home">← Home</button>
+  <details id="jarvis-panel" class="settings-panel">
+    <summary>Jarvis Wi-Fi sync <span id="jarvis-badge">Off</span></summary>
+    <p id="jarvis-status" role="status" aria-live="polite"></p>
+    <div id="jarvis-setup">
+      <p>Pair the phone that holds your recipes. Each save, edit or deletion will update a private copy on your laptop. Only Saved Recipes is sent.</p>
+      <ol>
+        <li>On your home Wi-Fi, open Jarvis on the laptop and select <strong>Wi-Fi sync → Allow Wi-Fi → Start pairing</strong>.</li>
+        <li>Follow the certificate steps in Jarvis, then enter the address and temporary code here. Allow local network access if asked.</li>
+      </ol>
+      <label>Laptop address
+        <input type="text" id="jarvis-ip" inputmode="url" autocapitalize="off" placeholder="192.168.x.x" autocomplete="off" maxlength="15" spellcheck="false">
+      </label>
+      <label>Pairing code
+        <input type="text" id="jarvis-code" inputmode="numeric" autocomplete="off" placeholder="8 digits" maxlength="10">
+      </label>
+      <button type="button" id="jarvis-pair" class="Calculate_buttons">Pair and send Saved Recipes</button>
+    </div>
+    <div id="jarvis-connected" hidden>
+      <p>Sending changes to <strong id="jarvis-address"></strong>. If you edit away from home, open this app again when Jarvis is on the same Wi-Fi.</p>
+      <button type="button" id="jarvis-retry" class="Calculate_buttons secondary-btn">Check sync</button>
+      <button type="button" id="jarvis-stop" class="Calculate_buttons secondary-btn">Disconnect this phone</button>
+    </div>
+  </details>
   <div class="table-wrap">
     <table class="db-table">
       <thead>
@@ -677,6 +700,12 @@
     <div class="version-history">
 
       <details class="version-details" open>
+        <summary>Version 2.2.0</summary>
+        <ul>
+          <li>Optional Wi-Fi sync sends Saved Recipes to a paired Jarvis laptop. Recipes stay on this device unless you pair it.</li>
+        </ul>
+      </details>
+      <details class="version-details">
         <summary>Version 2.1.1</summary>
         <ul>
           <li>Simplified fermentation results and the help guide. The tracker now explains its estimates in plain language.</li>
@@ -796,6 +825,7 @@
   <script type="module" src="./fermentation.js"></script>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./backup.js"></script>
+  <script type="module" src="./jarvis-wifi.js"></script>
 
   <script>
   if ("serviceWorker" in navigator) {
