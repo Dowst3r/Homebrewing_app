@@ -606,27 +606,17 @@ function makeLineChart(canvasId, labelText) {
     return chart;
 }
 
-function ensureCharts() {
+export function ensureCharts() {
     if (charts) return;
     charts = {
-        sgGompertz: makeLineChart("sgGompertzChart", "Estimated SG"),
-        abvGompertz: makeLineChart("abvGompertzChart", "Estimated ABV (%)"),
+        sgGompertz: makeLineChart("sgGompertzChart", "SG"),
+        abvGompertz: makeLineChart("abvGompertzChart", "ABV (%)"),
         sgShape: makeLineChart("sgShapeChart", "SG"),
         abvShape: makeLineChart("abvShapeChart", "ABV (%)"),
         sgMonod: makeLineChart("sgMonodChart", "SG"),
         yeastMonod: makeLineChart("yeastMonodChart", "Yeast (g/L)"),
         abvMonod: makeLineChart("abvMonodChart", "ABV (%)"),
     };
-    if (charts.sgGompertz && charts.abvGompertz) {
-        for (const chart of [charts.sgGompertz, charts.abvGompertz]) {
-            Object.assign(chart.data.datasets[0], { pointRadius: 0, pointStyle: "line", tension: 0 });
-            chart.config.options.plugins.legend = { labels: { usePointStyle: true } };
-        }
-        charts.sgGompertz.data.datasets.push({
-            label: "Readings", data: [], showLine: false,
-            pointRadius: 4, pointHoverRadius: 6, clip: false, order: -1
-        });
-    }
     applyThemeToCharts();
 }
 
@@ -650,43 +640,33 @@ function setFermentationDebug(msg) {
     fermentationStatus.textContent = msg;
 }
 
-const gompertzResult = document.getElementById("gompertz-result");
 const queryOutput = document.getElementById("ft_query_output");
 
-function clearGompertz(message) {
-    gompertzResult.textContent = message;
+// Keep the same line, legend and axes as the other models. Measured SG
+// readings get a separate set of markers only when a fit is available.
+function clearGompertz() {
     if (!charts) return;
     for (const chart of [charts.sgGompertz, charts.abvGompertz]) {
         if (!chart) continue;
-        chart.data.datasets.forEach(dataset => { dataset.data = []; });
+        chart.data.datasets.length = 1;
+        chart.data.datasets[0].data = [];
         chart.update("none");
-        chart.canvas.parentElement.hidden = true;
     }
 }
 
 function showGompertz(fit, days, readings, grid) {
     if (fit.error) {
-        clearGompertz(fit.error);
+        clearGompertz();
+        setFermentationDebug("Modified Gompertz unavailable. " + fit.error);
         return;
     }
-    const description = {
-        assumed: "With two readings, the estimate assumes no delay before fermentation starts.",
-        fitted: `Your three readings suggest a starting delay of ${Number(fit.lag.toFixed(2))} days.`,
-        approximate: "Approximate · The curve cannot match all three readings. It uses both later readings and assumes no starting delay."
+    const colour = getCssVar("--text", "#111827");
+    charts.sgGompertz.data.datasets[1] = {
+        label: "Readings", showLine: false,
+        data: days.map((x, i) => ({ x, y: readings[i] })),
+        borderColor: colour, pointBackgroundColor: colour, pointBorderColor: colour,
+        backgroundColor: colour, pointRadius: 4, pointHoverRadius: 6, clip: false, order: -1
     };
-    const speed = (fit.rate * 1000).toLocaleString(undefined, { maximumSignificantDigits: 3 });
-    gompertzResult.textContent = [
-        description[fit.mode],
-        `Fastest estimated drop of ${speed} gravity points per day.`,
-        "Assumes a dry finish at SG 0.996. This estimate cannot confirm fermentation is complete."
-    ].join("\n");
-    for (const chart of [charts.sgGompertz, charts.abvGompertz]) {
-        if (chart.canvas.parentElement.hidden) {
-            chart.canvas.parentElement.hidden = false;
-            chart.resize();
-        }
-    }
-    charts.sgGompertz.data.datasets[1].data = days.map((x, i) => ({ x, y: readings[i] }));
     const gravity = grid.map(fit.sgAt);
     updateChart(charts.sgGompertz, grid, gravity);
     updateChart(charts.abvGompertz, grid, gravity.map(sg => abvHmrc(readings[0], sg)));
@@ -887,7 +867,7 @@ if (!fermentationBtn) {
                 setFermentationDebug("✅ Graphs updated.");
             }
         } catch (e) {
-            clearGompertz("Check the readings and calculate again.");
+            clearGompertz();
             if (charts) {
                 for (const chart of [charts.sgShape, charts.abvShape, charts.sgMonod, charts.yeastMonod, charts.abvMonod]) {
                     updateChart(chart, [], []);

@@ -4,8 +4,12 @@
 export const helpSections = [
     {
         id: 'settings-backups',
-        title: 'Colours, backups and updates',
+        title: 'Storage, colours and updates',
         bodyHtml: `
+        <p>Choose where to save when you first open the app. Change this in Settings → Storage.</p>
+        <p><strong>Save on this device</strong> keeps a copy in this browser. Back it up before you clear app data or change devices.</p>
+        <p><strong>Choose a folder</strong> in desktop Edge or Chrome to save automatically while the app is open. In Jarvis, select Storage → Choose a folder and choose the same folder.</p>
+        <p><strong>On a phone</strong>, open the latest mead-helper.json before editing. Tap Save to Files when finished and replace the file in the same private folder. Wait for it to sync before switching devices. Avoid editing on two devices at once.</p>
         <p>Choose Light, OLED black, Pretty pink or either of your two personal palettes in Settings.</p>
         <p>Edit a palette using RGB values from 0 to 255, then choose Save and use palette.</p>
         <p>Download a JSON backup to keep your saved databases, recipes and palettes outside the app. Restore replaces saved data with the selected backup.</p>
@@ -24,7 +28,7 @@ export const helpSections = [
             <li><strong>Target final gravity (FG)</strong>: The desired gravity after back-sweetening. The recipe assumes fermentation reaches 0.996 first.</li>
             <li><strong>Target ABV (%)</strong>: The estimated alcohol percentage before back-sweetening.</li>
             <li><strong>Honey</strong>: Selected from your Honey Database. Enter its labelled sugar concentration there.</li>
-            <li><strong>Biomass yield Yₓₛ (g/g)</strong>: A model assumption for grams of dry yeast biomass per gram of sugar consumed. Default: 0.10 g/g.</li>
+            <li><strong>Biomass yield Yₓₛ (g/g)</strong>: A model assumption for grams of dry yeast biomass per gram of sugar consumed. The default is 0.168 g/g.</li>
             <li><strong>Yeast</strong>: Selected from your Yeast Database.</li>
             <li><strong>Using Fruit?</strong> and <strong>Fruit</strong>: Recorded as notes; fruit sugar is not included in the calculation.</li>
         </ul>
@@ -53,7 +57,7 @@ export const helpSections = [
         title: "Fermentation Tracking and Modified Gompertz",
         bodyHtml: `
             <p>Enter your starting SG, one later SG and the elapsed days. Leave both third-reading boxes empty unless you already have a third reading. Count both times from Day 0. For example, 36 hours is 1.5 days.</p>
-            <p>Choose both dates for a prediction at a particular time, or leave both blank for graphs only. On the SG graph, dots mark readings and the line shows the estimate. A flat or rising SG, or one at or below 0.996, cannot give a falling Gompertz curve with this dry limit.</p>
+            <p>Choose both dates for a prediction at a particular time, or leave both blank for graphs only. On the Modified Gompertz SG graph, larger dots mark your readings. Each curve shows an estimate. A flat or rising SG, or one at or below 0.996, cannot give a falling Gompertz curve with this dry limit.</p>
             <p>With two readings, Modified Gompertz assumes no starting delay. A third reading can help estimate that delay. If the curve cannot match all three readings, the tracker labels the result approximate.</p>
             <p>All three models give estimates. The actual brew may finish above or below the assumed dry gravity of 0.996. A graph cannot confirm that fermentation has finished or that the batch is ready to bottle.</p>
         `,
@@ -90,7 +94,7 @@ export const helpSections = [
                 <li><strong>Yeast Database</strong>: stores the yeast name, nitrogen requirement, packet weight, and packet cost.</li>
                 <li><strong>pH Adjuster Database</strong>: stores the acid and base names, whether it is an acid or base, how many ions the molecule releases, the molar mass of the adjuster, and any notes for how it affects flavour.</li>
             </ul>
-            <p>Saved entries are stored locally in your browser using localStorage.</p>
+            <p>The shared file includes these three databases and Saved Recipes, including your notes. Keep it private.</p>
         `,
     },
     {

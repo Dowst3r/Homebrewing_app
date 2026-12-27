@@ -1,3 +1,4 @@
+import { ensureCharts } from './fermentation.js';
 import { abvHmrc, calculateMeadRecipe, calculatePhAdjustment } from './meadMath.js';
 import { renderHelp } from './help/renderHelp.js';
 import { initThemeSettings } from './theme.js';
@@ -50,6 +51,10 @@ let currentScreenId = "screen-home";
 let screenHistory = [];
 
 function runScreenSetup(id) {
+    if (id === "screen-fermentation-tracking") {
+        ensureCharts();
+    }
+
     if (id === "screen-mead-recipe") {
         fillHoneyDropdown();
         fillYeastDropdown();
@@ -1076,6 +1081,7 @@ if (phCalcBtn) {
 function storeDatabase(key, rows) {
     try {
         localStorage.setItem(key, JSON.stringify(rows));
+        window.dispatchEvent(new Event('mead-database-saved'));
         return true;
     } catch {
         alert('The change could not be saved. Browser storage may be full or unavailable. Your previous saved data is retained.');
@@ -1084,7 +1090,7 @@ function storeDatabase(key, rows) {
 }
 
 // ----- RECIPE DATABASE -----
-const recipeTableBody = document.getElementById('recipe-table-body');
+const recipeTableBody = document.getElementById('saved-recipe-rows');
 const saveRecipeBtn = document.getElementById('save-recipe-btn');
 const recipeManualAddBtn = document.getElementById('recipe-manual-add-btn');
 const exportRecipePdfBtn = document.getElementById('export-recipe-pdf-btn');   // on mead recipe screen
@@ -1582,3 +1588,41 @@ loadPhDb();
 renderPhTable();
 fillPhDropdown();
 fillYeastDropdown();
+
+// Return new arrays for tables that have never been edited on this device.
+export function defaultsForStorage() {
+    return {honeyDb:defaultHoneyDb.slice(), yeastDb:defaultYeastDb.slice(),
+            phAdjusterDb:defaultPhDb.slice(), recipeDb_v1:[]};
+}
+// The synchroniser defers inbound edits while a database row or recipe is
+// being edited. Reload only the changed arrays after an atomic local update.
+// Preserve calculator input and the selected item, including reordered pH rows.
+window.addEventListener("mead-storage-applied", event => {
+    const changed = new Set(event.detail);
+    function refill(select, render) {
+        const selected = select.selectedOptions[0]?.textContent;
+        render();
+        if (selected !== undefined) {
+            select.selectedIndex = Array.from(select.options).findIndex(opt => opt.textContent === selected);
+        }
+    }
+    if (changed.has("honeyDb")) {
+        honeyDb = loadHoneyDb();
+        renderHoneyTable();
+        refill(meadHoneySelect, fillHoneyDropdown);
+    }
+    if (changed.has("yeastDb")) {
+        yeastDb = loadYeastDb();
+        renderYeastTable();
+        refill(meadYeastSelect, fillYeastDropdown);
+    }
+    if (changed.has("phAdjusterDb")) {
+        loadPhDb();
+        renderPhTable();
+        refill(phSelect, fillPhDropdown);
+    }
+    if (changed.has(RECIPE_DB_KEY)) {
+        recipeDb = loadRecipeDb();
+        renderRecipeTable();
+    }
+});

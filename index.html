@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
   <title>Mead Maker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="stylesheet" href="style.css">
@@ -13,16 +14,59 @@
   <meta name="theme-color" content="#2c3e50"> <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.json">
 </head>
-<body>
+<body class="storage-locked">
+  <noscript>Turn on JavaScript to open Mead Helper and choose where to save your data.</noscript>
+  <dialog id="storage-choice" aria-labelledby="storage-title" aria-describedby="storage-intro" closedby="none">
+    <div class="storage-brand">
+      <svg viewBox="0 0 42 40" width="38" height="36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3l9 5v10l-9 5-9-5V8zM30 3l9 5v10l-9 5-9-5V8zM12 23l9-5 9 5v10l-9 5-9-5z"/>
+        <path d="M21 23l5 3v5l-5 3-5-3v-5z" fill="currentColor" stroke="none"/>
+      </svg>
+      Mead Helper
+    </div>
+    <h2 id="storage-title" tabindex="-1" autofocus>Where should we save your data?</h2>
+    <p id="storage-intro">Choose where to keep your honey, yeast and pH tables, saved recipes and notes.</p>
+    <div class="storage-options">
+      <button type="button" data-storage-action="local" aria-labelledby="choice-local" aria-describedby="choice-local-info">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <rect x="5" y="2" width="14" height="20" rx="3"/>
+          <path d="M10 18h4"/>
+        </svg>
+        <span><strong id="choice-local">Save on this device</strong>
+          <span id="choice-local-info">Keep your data here. Download a backup before changing devices.</span>
+        </span>
+      </button>
+      <button type="button" data-storage-action="folder" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></svg>
+        <span><strong>Choose a folder</strong>
+          <span>Open or create mead-helper.json. Changes save automatically while the app is open.</span>
+        </span>
+      </button>
+      <button type="button" data-storage-action="open">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M12 18v-7m-3 3 3-3 3 3"/></svg>
+        <span><strong>Open a shared file</strong>
+          <span>Choose mead-helper.json from Files. Save changes back to Files by hand.</span>
+        </span>
+      </button>
+    </div>
+    <p data-storage-message role="status" aria-live="polite"></p>
+    <p class="storage-hint">You can change this in Settings. To start a new file on a phone, choose this device first.</p>
+  </dialog>
+  <input type="file" id="shared-file-input" accept=".json,application/json" hidden>
   <div class="app">
     <header class="app-header">
-      <h1>Mead Helper - v2.2.0</h1>
+      <h1>Mead Helper - v2.4.1</h1>
       <button id="theme-toggle" class="icon-button" aria-label="Open settings">
         <span class="settings-gear" aria-hidden="true"></span>
       </button>
     </header>
 
     <section id="screen-home" class="screen active">
+      <p id="storage-home-message" data-storage-message role="status" aria-live="polite"></p>
+      <div class="storage-actions" id="file-shortcuts" hidden>
+        <button type="button" data-storage-action="open">Open file</button>
+        <button type="button" data-storage-action="save">Save to Files</button>
+      </div>
       <h2>Tools</h2>
       <div class="home-grid">
         <button class="home-button" data-target="screen-mead-recipe">Mead Recipe</button>
@@ -52,6 +96,24 @@
       <button class="back-home">← Home</button>
       <h2>Settings</h2>
 
+      <div id="storage-settings" class="settings-panel" role="group" aria-labelledby="storage-heading">
+        <div class="storage-heading-row">
+          <h3 id="storage-heading">Storage</h3>
+          <strong data-storage-mode></strong>
+        </div>
+        <p id="storage-description"></p>
+        <p data-storage-message role="status" aria-live="polite"></p>
+        <div class="storage-actions">
+          <button type="button" data-storage-action="folder" hidden>Choose a folder</button>
+          <button type="button" data-storage-action="sync" hidden>Check now</button>
+          <button type="button" data-storage-action="open">Open file</button>
+          <button type="button" data-storage-action="save">Save to Files</button>
+          <button type="button" data-storage-action="local" hidden>Save on this device</button>
+          <button type="button" data-storage-action="undo" hidden>Restore previous copy</button>
+        </div>
+        <p class="storage-hint">To share data, use the same private folder on both devices. Open the latest file before editing. Save and let it finish syncing before switching devices.</p>
+      </div>
+
       <label>Colour theme
         <select id="theme-select">
           <option value="light">Light</option>
@@ -62,7 +124,7 @@
         </select>
       </label>
 
-      <p>Recipes, databases and colours are saved on this device when you add or save them. They are ready when you reopen the app and after normal updates.</p>
+      <p>Colours stay on this device, whichever storage option you choose.</p>
 
       <details class="settings-panel">
         <summary>Personal colours</summary>
@@ -145,14 +207,14 @@
         min="0.001"
         max="0.999"
         step="0.001"
-        value="0.100"
+        value="0.168"
         inputmode="decimal"
         >
       </label>
 
       <p class="field-help">
         Model assumption: grams of dry yeast biomass per gram of sugar consumed.
-        Default: 0.10 g/g.
+        The default is 0.168 g/g.
       </p>
 
       <label>Yeast
@@ -403,47 +465,43 @@
 
       <p id="fermentation_debug" role="status"></p>
       <pre id="ft_query_output" class="result_box" aria-live="polite"></pre>
-      <div class="gompertz-summary">
-        <h3>Modified Gompertz</h3>
-        <p id="gompertz-result" role="status">This curve estimates how specific gravity falls over time. It assumes a dry finish at SG 0.996.</p>
-      </div>
-      
+
       <section class="charts-wrap" aria-label="Fermentation graphs">
 
           <!--Graphs-->
-          <div class="chart-card" hidden>
-            <h3 class="chart-title">SG vs days · Modified Gompertz</h3>
-            <canvas id="sgGompertzChart" role="img" aria-label="Estimated specific gravity and measured readings by day"></canvas>
+          <div class="chart-card">
+            <h3 class="chart-title">SG vs Time (Modified Gompertz)</h3>
+            <div class="chart-plot"><canvas id="sgGompertzChart" role="img" aria-label="Estimated specific gravity and measured readings by day"></canvas></div>
           </div>
-          <div class="chart-card" hidden>
-            <h3 class="chart-title">ABV vs days · Modified Gompertz</h3>
-            <canvas id="abvGompertzChart" role="img" aria-label="Estimated alcohol by volume by day"></canvas>
+          <div class="chart-card">
+            <h3 class="chart-title">ABV vs Time (Modified Gompertz)</h3>
+            <div class="chart-plot"><canvas id="abvGompertzChart" role="img" aria-label="Estimated alcohol by volume by day"></canvas></div>
           </div>
           <!-- Shape fitting -->
           <div class="chart-card">
             <h3 class="chart-title">SG vs Time (Shape fit)</h3>
-            <canvas id="sgShapeChart"></canvas>
+            <div class="chart-plot"><canvas id="sgShapeChart"></canvas></div>
           </div>
 
           <div class="chart-card">
             <h3 class="chart-title">ABV vs Time (Shape fit)</h3>
-            <canvas id="abvShapeChart"></canvas>
+            <div class="chart-plot"><canvas id="abvShapeChart"></canvas></div>
           </div>
 
           <!--Monod-->
           <div class="chart-card">
             <h3 class="chart-title">SG vs Time (Monod)</h3>
-            <canvas id="sgMonodChart"></canvas>
+            <div class="chart-plot"><canvas id="sgMonodChart"></canvas></div>
           </div>
 
           <div class="chart-card">
             <h3 class="chart-title">Yeast Mass vs Time (Monod)</h3>
-            <canvas id="yeastMonodChart"></canvas>
+            <div class="chart-plot"><canvas id="yeastMonodChart"></canvas></div>
           </div>
 
           <div class="chart-card">
             <h3 class="chart-title">ABV vs Time (Monod)</h3>
-            <canvas id="abvMonodChart"></canvas>
+            <div class="chart-plot"><canvas id="abvMonodChart"></canvas></div>
           </div>
         </section>
     </section>
@@ -617,29 +675,6 @@
   <section id="screen-recipe-database" class="screen">
   <h2>Saved Recipes</h2>
   <button class="back-home">← Home</button>
-  <details id="jarvis-panel" class="settings-panel">
-    <summary>Jarvis Wi-Fi sync <span id="jarvis-badge">Off</span></summary>
-    <p id="jarvis-status" role="status" aria-live="polite"></p>
-    <div id="jarvis-setup">
-      <p>Pair the phone that holds your recipes. Each save, edit or deletion will update a private copy on your laptop. Only Saved Recipes is sent.</p>
-      <ol>
-        <li>On your home Wi-Fi, open Jarvis on the laptop and select <strong>Wi-Fi sync → Allow Wi-Fi → Start pairing</strong>.</li>
-        <li>Follow the certificate steps in Jarvis, then enter the address and temporary code here. Allow local network access if asked.</li>
-      </ol>
-      <label>Laptop address
-        <input type="text" id="jarvis-ip" inputmode="url" autocapitalize="off" placeholder="192.168.x.x" autocomplete="off" maxlength="15" spellcheck="false">
-      </label>
-      <label>Pairing code
-        <input type="text" id="jarvis-code" inputmode="numeric" autocomplete="off" placeholder="8 digits" maxlength="10">
-      </label>
-      <button type="button" id="jarvis-pair" class="Calculate_buttons">Pair and send Saved Recipes</button>
-    </div>
-    <div id="jarvis-connected" hidden>
-      <p>Sending changes to <strong id="jarvis-address"></strong>. If you edit away from home, open this app again when Jarvis is on the same Wi-Fi.</p>
-      <button type="button" id="jarvis-retry" class="Calculate_buttons secondary-btn">Check sync</button>
-      <button type="button" id="jarvis-stop" class="Calculate_buttons secondary-btn">Disconnect this phone</button>
-    </div>
-  </details>
   <div class="table-wrap">
     <table class="db-table">
       <thead>
@@ -649,7 +684,7 @@
           <th></th>
         </tr>
       </thead>
-      <tbody id="recipe-table-body"></tbody>
+      <tbody id="saved-recipe-rows"></tbody>
     </table>
   </div>
 
@@ -700,6 +735,21 @@
     <div class="version-history">
 
       <details class="version-details" open>
+        <summary>Version 2.4.1</summary>
+        <ul>
+          <li>Choose where you want to save your data when you first open Mead Helper. Change your choice in Settings at any time.</li>
+          <li>Use a shared file for your databases, recipes and notes. Save manually on phones.</li>
+          <li>Fermentation graphs stay visible between calculations. Day 0 and query dates use full-size fields.</li>
+          <li>Biomass yield now defaults to 0.168 g/g.</li>
+        </ul>
+      </details>
+      <details class="version-details">
+        <summary>Version 2.2.1</summary>
+        <ul>
+          <li>You can pair Jarvis before saving your first recipe. Pairing messages now appear next to the button.</li>
+        </ul>
+      </details>
+      <details class="version-details">
         <summary>Version 2.2.0</summary>
         <ul>
           <li>Optional Wi-Fi sync sends Saved Recipes to a paired Jarvis laptop. Recipes stay on this device unless you pair it.</li>
@@ -825,7 +875,7 @@
   <script type="module" src="./fermentation.js"></script>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./backup.js"></script>
-  <script type="module" src="./jarvis-wifi.js"></script>
+  <script type="module" src="./storage.js"></script>
 
   <script>
   if ("serviceWorker" in navigator) {

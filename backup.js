@@ -1,3 +1,4 @@
+import {defaultsForStorage} from './app.js';
 const DATA_KEYS = ["honeyDb", "yeastDb", "phAdjusterDb", "recipeDb_v1", "customPalettes", "theme"];
 const status = document.getElementById("backup-status");
 const report = message => { status.textContent = message; };
@@ -6,7 +7,7 @@ const named = x => object(x) && typeof x.name === "string" && x.name.trim().leng
 const number = (x, min, max = Infinity) => typeof x === "number" && Number.isFinite(x) && x >= min && x <= max;
 const rgb = x => Array.isArray(x) && x.length === 3 && x.every(c => Number.isInteger(c) && c >= 0 && c <= 255);
 const timestamp = x => x === undefined || number(x, 0);
-const validators = {
+export const validators = {
     honeyDb: x => Array.isArray(x) && x.every(r => named(r) && number(r.sugar, 0, 100) && number(r.price, 0) && number(r.mass, Number.MIN_VALUE)),
     yeastDb: x => Array.isArray(x) && x.every(r => named(r) && ["Low", "Medium", "High"].includes(r.nReq) && number(r.packetWeight, Number.MIN_VALUE) && number(r.costPerPacket, 0)),
     phAdjusterDb: x => Array.isArray(x) && x.every(r => named(r) && ["acid", "base"].includes(r.type) && number(r.hPerMol, Number.MIN_VALUE) && number(r.molarMass, Number.MIN_VALUE) && (r.notes === undefined || typeof r.notes === "string")),
@@ -35,7 +36,7 @@ document.getElementById("backup-export-btn").addEventListener("click", () => {
     try {
         const data = snapshot();
         validate(data);
-        const backup = { format: "mead-helper-backup", schemaVersion: 1, appVersion: "2.2.0", exportedAt: new Date().toISOString(), data };
+        const backup = { format: "mead-helper-backup", schemaVersion: 1, appVersion: "2.4.1", exportedAt: new Date().toISOString(), data };
         const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
         const a = document.createElement("a");
         a.href = url;
@@ -58,14 +59,15 @@ document.getElementById("backup-import-file").addEventListener("change", async e
             throw new Error("This is not a supported Mead Helper backup.");
         }
         validate(backup.data);
-        if (!confirm("Restore this backup? It replaces your saved databases, recipes, palettes and theme. If paired, Jarvis will receive the restored recipes. Unsaved forms will be lost when the app reloads.")) return;
+        if (!confirm("Restore this backup? It replaces your saved databases, recipes, palettes and theme. If a folder is connected, it will receive the restored lists. Unsaved forms will be lost when the app reloads.")) return;
         const previous = Object.fromEntries(DATA_KEYS.map(key => [key, localStorage.getItem(key)]));
         const attempted = [];
+        const defaults = defaultsForStorage();
         try {
             for (const key of DATA_KEYS) {
                 attempted.push(key);
                 const value = backup.data[key];
-                if (key === "recipeDb_v1" && value === null) localStorage.setItem(key, "[]");
+                if (value === null && Object.hasOwn(defaults, key)) localStorage.setItem(key, JSON.stringify(defaults[key]));
                 else if (value === null) localStorage.removeItem(key);
                 else localStorage.setItem(key, key === "theme" ? value : JSON.stringify(value));
             }

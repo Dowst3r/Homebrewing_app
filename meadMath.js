@@ -2,7 +2,7 @@
 export const LINCOLN_B = 2271 / 2582;
 
 export const F_SP = 0.0128;
-export const Y_XS = 0.1;
+export const Y_XS = 0.168;
 export const MW_CO2 = 44.01;
 export const MW_ETH = 46.069;
 export const RHO_ETH = 789.45;
