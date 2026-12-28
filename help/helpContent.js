@@ -57,7 +57,7 @@ export const helpSections = [
         title: "Fermentation Tracking and Modified Gompertz",
         bodyHtml: `
             <p>Enter your starting SG, one later SG and the elapsed days. Leave both third-reading boxes empty unless you already have a third reading. Count both times from Day 0. For example, 36 hours is 1.5 days.</p>
-            <p>Choose both dates for a prediction at a particular time, or leave both blank for graphs only. On the Modified Gompertz SG graph, larger dots mark your readings. Each curve shows an estimate. A flat or rising SG, or one at or below 0.996, cannot give a falling Gompertz curve with this dry limit.</p>
+            <p>Choose both dates for a prediction at a particular time, or leave both blank for graphs only. Each curve shows a model estimate. Larger dots on the SG graphs show your gravity readings. The ABV dots use the starting gravity and each reading. The yeast graph marks the initial yeast mass divided by the batch volume in litres. A flat or rising SG, or one at or below 0.996, cannot give a falling Gompertz curve with this dry limit.</p>
             <p>With two readings, Modified Gompertz assumes no starting delay. A third reading can help estimate that delay. If the curve cannot match all three readings, the tracker labels the result approximate.</p>
             <p>All three models give estimates. The actual brew may finish above or below the assumed dry gravity of 0.996. A graph cannot confirm that fermentation has finished or that the batch is ready to bottle.</p>
         `,

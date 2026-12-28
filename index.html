@@ -55,7 +55,7 @@
   <input type="file" id="shared-file-input" accept=".json,application/json" hidden>
   <div class="app">
     <header class="app-header">
-      <h1>Mead Helper - v2.4.1</h1>
+      <h1>Mead Helper - v2.4.2</h1>
       <button id="theme-toggle" class="icon-button" aria-label="Open settings">
         <span class="settings-gear" aria-hidden="true"></span>
       </button>
@@ -471,37 +471,37 @@
           <!--Graphs-->
           <div class="chart-card">
             <h3 class="chart-title">SG vs Time (Modified Gompertz)</h3>
-            <div class="chart-plot"><canvas id="sgGompertzChart" role="img" aria-label="Estimated specific gravity and measured readings by day"></canvas></div>
+            <div class="chart-plot"><canvas id="sgGompertzChart" role="img" aria-label="Modified Gompertz specific gravity estimate and measured readings by day"></canvas></div>
           </div>
           <div class="chart-card">
             <h3 class="chart-title">ABV vs Time (Modified Gompertz)</h3>
-            <div class="chart-plot"><canvas id="abvGompertzChart" role="img" aria-label="Estimated alcohol by volume by day"></canvas></div>
+            <div class="chart-plot"><canvas id="abvGompertzChart" role="img" aria-label="Modified Gompertz ABV estimate and ABV calculated from gravity readings by day"></canvas></div>
           </div>
           <!-- Shape fitting -->
           <div class="chart-card">
             <h3 class="chart-title">SG vs Time (Shape fit)</h3>
-            <div class="chart-plot"><canvas id="sgShapeChart"></canvas></div>
+            <div class="chart-plot"><canvas id="sgShapeChart" role="img" aria-label="Shape fit specific gravity estimate and measured readings by day"></canvas></div>
           </div>
 
           <div class="chart-card">
             <h3 class="chart-title">ABV vs Time (Shape fit)</h3>
-            <div class="chart-plot"><canvas id="abvShapeChart"></canvas></div>
+            <div class="chart-plot"><canvas id="abvShapeChart" role="img" aria-label="Shape fit ABV estimate and ABV calculated from gravity readings by day"></canvas></div>
           </div>
 
           <!--Monod-->
           <div class="chart-card">
             <h3 class="chart-title">SG vs Time (Monod)</h3>
-            <div class="chart-plot"><canvas id="sgMonodChart"></canvas></div>
+            <div class="chart-plot"><canvas id="sgMonodChart" role="img" aria-label="Monod specific gravity estimate and measured readings by day"></canvas></div>
           </div>
 
           <div class="chart-card">
-            <h3 class="chart-title">Yeast Mass vs Time (Monod)</h3>
-            <div class="chart-plot"><canvas id="yeastMonodChart"></canvas></div>
+            <h3 class="chart-title">Yeast Concentration vs Time (Monod)</h3>
+            <div class="chart-plot"><canvas id="yeastMonodChart" role="img" aria-label="Monod yeast concentration estimate and initial concentration by day"></canvas></div>
           </div>
 
           <div class="chart-card">
             <h3 class="chart-title">ABV vs Time (Monod)</h3>
-            <div class="chart-plot"><canvas id="abvMonodChart"></canvas></div>
+            <div class="chart-plot"><canvas id="abvMonodChart" role="img" aria-label="Monod ABV estimate and ABV calculated from gravity readings by day"></canvas></div>
           </div>
         </section>
     </section>
@@ -735,6 +735,12 @@
     <div class="version-history">
 
       <details class="version-details" open>
+        <summary>Version 2.4.2</summary>
+        <ul>
+          <li>Fermentation graphs now mark your gravity readings, the ABV calculated from them and the initial yeast concentration.</li>
+        </ul>
+      </details>
+      <details class="version-details">
         <summary>Version 2.4.1</summary>
         <ul>
           <li>Choose where you want to save your data when you first open Mead Helper. Change your choice in Settings at any time.</li>

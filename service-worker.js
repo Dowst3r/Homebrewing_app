@@ -1,4 +1,4 @@
-const CACHE_NAME = "mead-helper-v13";
+const CACHE_NAME = "mead-helper-v14";
 
 const PRECACHE_URLS = [
     "./",

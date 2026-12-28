@@ -642,11 +642,34 @@ function setFermentationDebug(msg) {
 
 const queryOutput = document.getElementById("ft_query_output");
 
-// Keep the same line, legend and axes as the other models. Measured SG
-// readings get a separate set of markers only when a fit is available.
-function clearGompertz() {
+// Give each chart its own dataset so Chart.js can update it independently.
+// Plot readings at their recorded times, even when the model misses a point.
+function setMarkers(chart, label, days, values) {
+    const colour = getCssVar("--text", "#111827");
+    chart.data.datasets[1] = {
+        label, showLine: false,
+        data: days.map((x, i) => ({ x, y: values[i] })),
+        borderColor: colour, pointBackgroundColor: colour, pointBorderColor: colour,
+        backgroundColor: colour, pointRadius: 4, pointHoverRadius: 6,
+        pointHitRadius: 10, clip: false, order: -1
+    };
+}
+
+function setKnownPoints(days, readings, initialYeast) {
+    const alcohol = readings.map(sg => abvHmrc(readings[0], sg));
+    for (const chart of [charts.sgGompertz, charts.sgShape, charts.sgMonod]) {
+        setMarkers(chart, "Readings", days, readings);
+    }
+    for (const chart of [charts.abvGompertz, charts.abvShape, charts.abvMonod]) {
+        setMarkers(chart, "From SG", days, alcohol);
+    }
+    // Only Day 0 has a known yeast mass.
+    setMarkers(charts.yeastMonod, "Day 0", [0], [initialYeast]);
+}
+
+function clearCharts() {
     if (!charts) return;
-    for (const chart of [charts.sgGompertz, charts.abvGompertz]) {
+    for (const chart of Object.values(charts)) {
         if (!chart) continue;
         chart.data.datasets.length = 1;
         chart.data.datasets[0].data = [];
@@ -654,22 +677,16 @@ function clearGompertz() {
     }
 }
 
-function showGompertz(fit, days, readings, grid) {
+function showGompertz(fit, startingSG, grid) {
     if (fit.error) {
-        clearGompertz();
+        updateChart(charts.sgGompertz, [], []);
+        updateChart(charts.abvGompertz, [], []);
         setFermentationDebug("Modified Gompertz unavailable. " + fit.error);
         return;
     }
-    const colour = getCssVar("--text", "#111827");
-    charts.sgGompertz.data.datasets[1] = {
-        label: "Readings", showLine: false,
-        data: days.map((x, i) => ({ x, y: readings[i] })),
-        borderColor: colour, pointBackgroundColor: colour, pointBorderColor: colour,
-        backgroundColor: colour, pointRadius: 4, pointHoverRadius: 6, clip: false, order: -1
-    };
     const gravity = grid.map(fit.sgAt);
     updateChart(charts.sgGompertz, grid, gravity);
-    updateChart(charts.abvGompertz, grid, gravity.map(sg => abvHmrc(readings[0], sg)));
+    updateChart(charts.abvGompertz, grid, gravity.map(sg => abvHmrc(startingSG, sg)));
 }
 
 function gompertzPrediction(fit, day, start) {
@@ -772,7 +789,9 @@ if (!fermentationBtn) {
             const nSim = Math.max(2, Math.ceil(tSimEnd / dtSim) + 1);
             const tSim = linspace(0, tSimEnd, nSim);
 
-            showGompertz(gompertzFit, tMeas, sgMeas, tGrid);
+            const X0 = yeastMassG / VmeadL;
+            setKnownPoints(tMeas, sgMeas, X0);
+            showGompertz(gompertzFit, SG0, tGrid);
             if (fit) {
                 const sgShapeSim = tSim.map(t => clamp(logisticSGDec(t, fit.k, fit.t0, SG_MIN, SG_MAX), SG_MIN, 1.5));
                 const abvShapeSim = sgShapeSim.map(sg => abvHmrc(SG0, sg));
@@ -788,7 +807,6 @@ if (!fermentationBtn) {
                 setFermentationDebug("Shape-fit could not be computed from the points provided.");
             }
 
-            const X0 = yeastMassG / VmeadL;
             const S0 = initialSugarFromSG(SG0, VmeadL);
 
             let best;
@@ -867,12 +885,7 @@ if (!fermentationBtn) {
                 setFermentationDebug("✅ Graphs updated.");
             }
         } catch (e) {
-            clearGompertz();
-            if (charts) {
-                for (const chart of [charts.sgShape, charts.abvShape, charts.sgMonod, charts.yeastMonod, charts.abvMonod]) {
-                    updateChart(chart, [], []);
-                }
-            }
+            clearCharts();
             setFermentationDebug(`❌ Error:\n${e?.message || e}`);
         }
     });
