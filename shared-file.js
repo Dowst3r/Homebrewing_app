@@ -2,6 +2,9 @@ import {validate, SyncError} from './storage-data.js';
 
 export const filename='mead-helper.json';
 export const canChoose=typeof window.showDirectoryPicker==='function'&&window.isSecureContext;
+export const canLink=window.isSecureContext&&typeof window.showOpenFilePicker==='function'&&
+    typeof window.FileSystemFileHandle?.prototype.createWritable==='function';
+export const locationName=handle=>handle.kind==='file'?handle.name:handle.name+' / '+filename;
 const tooLarge=()=>new SyncError('This file is too large. Keep your existing copy and check your backup.');
 const changed=()=>new SyncError('The file changed while you were saving. Your edits are still here. Check again.');
 const limit=10*1024*1024;
@@ -19,24 +22,27 @@ export async function parse(file){
     }
     return {data:validate(obj.data,'file'),text};
 }
-export async function access(dir,ask=false){
-    if(!dir)throw new SyncError('Choose your folder again. Your data is still on this device.');
+export async function access(dir,ask=false,connecting=false){
+    if(!dir)throw new SyncError('Link your file or folder again in Settings. Your data is still on this device.');
     if(dir.queryPermission&&await dir.queryPermission(permission)!=='granted'){
         if(!ask||!dir.requestPermission||await dir.requestPermission(permission)!=='granted'){
-            throw new SyncError('Folder access paused. Go to Settings and tap Check now to allow access.');
+            throw new SyncError(connecting?'Access was not granted. Select the file or folder again and allow editing.':
+                'Access paused. Tap Update file to allow access again.');
         }
     }
 }
 export async function read(dir){
     let handle;
-    try{handle=await dir.getFileHandle(filename)}
+    try{
+        handle=dir.kind==='file'?dir:await dir.getFileHandle(filename);
+        return await parse(await handle.getFile());
+    }
     catch(e){if(e.name==='NotFoundError')return null;throw e}
-    return parse(await handle.getFile());
 }
 export async function write(dir,data,prior,stillCurrent){
     const output=new Blob([envelope(data)],{type:'application/json'});
     if(output.size>limit)throw tooLarge();
-    const handle=await dir.getFileHandle(filename,{create:prior===null});
+    const handle=dir.kind==='file'?dir:await dir.getFileHandle(filename,{create:prior===null});
     const writable=await handle.createWritable({mode:'exclusive'});
     try{
         await writable.write(output);
@@ -50,22 +56,22 @@ export async function write(dir,data,prior,stillCurrent){
         throw e;
     }
 }
-export async function saveCopy(data,download=false){
-    const file=new File([envelope(data)],filename,{type:'application/json'});
+export async function saveCopy(data,download=false,name=filename){
+    const file=new File([envelope(data)],name,{type:'application/json'});
     if(file.size>limit)throw tooLarge();
     if(!download&&navigator.share&&navigator.canShare?.({files:[file]})){
         try{
             await navigator.share({files:[file]});
-            return 'Check that Files saved mead-helper.json in the shared folder. Reopen the latest file before editing on another device.';
+            return 'Check that Files saved '+name+' in the right folder. Open the saved copy to verify it.';
         }catch(e){if(e.name==='AbortError')throw e}
     }
     const url=URL.createObjectURL(file);
     const a=document.createElement('a');
-    a.download=filename;
+    a.download=name;
     a.href=url;
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
-    return 'Check Downloads. In Files, move this copy to your shared folder as mead-helper.json. Replace the old file only if it is still the version you opened.';
+    return 'Check Downloads. In Files, move this copy to your shared folder as '+name+'. Replace the old file only if it is still the version you opened.';
 }

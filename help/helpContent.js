@@ -8,8 +8,9 @@ export const helpSections = [
         bodyHtml: `
         <p>Choose where to save when you first open the app. Change this in Settings → Storage.</p>
         <p><strong>Save on this device</strong> keeps a copy in this browser. Back it up before you clear app data or change devices.</p>
-        <p><strong>Choose a folder</strong> in desktop Edge or Chrome to save automatically while the app is open. In Jarvis, select Storage → Choose a folder and choose the same folder.</p>
-        <p><strong>On a phone</strong>, open the latest mead-helper.json before editing. Tap Save to Files when finished and replace the file in the same private folder. Wait for it to sync before switching devices. Avoid editing on two devices at once.</p>
+        <p><strong>Choose a folder</strong> or <strong>Link an existing file</strong> in desktop Edge or Chrome. The app remembers your choice and saves while open. Tap <strong>Update file</strong> on Home to check now or allow access again. For Jarvis, link mead-helper.json and choose its folder under Storage in Jarvis.</p>
+        <p><strong>On iPhone</strong>, open your shared file once. Your lists stay on this device. To get changes from another device, tap <strong>Update file</strong> and choose mead-helper.json in Files. Try Recents first. Safari requires you to select the file each time you refresh.</p>
+        <p>After editing, tap <strong>Save to Files</strong> and replace the same file only if nobody else changed it. Wait for it to sync before switching devices. Use Update file to check the saved copy. You can recover your previous lists under Settings → Restore previous copy.</p>
         <p>Choose Light, OLED black, Pretty pink or either of your two personal palettes in Settings.</p>
         <p>Edit a palette using RGB values from 0 to 255, then choose Save and use palette.</p>
         <p>Download a JSON backup to keep your saved databases, recipes and palettes outside the app. Restore replaces saved data with the selected backup.</p>

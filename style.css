@@ -1545,5 +1545,14 @@ body.storage-locked > .app { visibility: hidden; }
 
 #file-shortcuts[hidden], #shared-file-input[hidden] { display: none !important; }
 #file-shortcuts { margin-bottom: 1rem; }
-#file-shortcuts [data-storage-action="save"] { background: var(--accent); color: var(--accent-text); }
+#file-shortcuts [data-storage-action="save"],
+#file-shortcuts [data-storage-action="sync"] {
+    background: var(--accent);
+    color: var(--accent-text);
+}
+#file-shortcuts [data-storage-action="sync"].secondary {
+    background: var(--bg-card);
+    color: var(--text);
+}
+#file-label { margin: -.5rem 0 1rem; font-size: .88rem; line-height: 1.4; overflow-wrap: anywhere; text-align: center; }
 #storage-description { overflow-wrap: anywhere; }

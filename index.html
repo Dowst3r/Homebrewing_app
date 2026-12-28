@@ -42,6 +42,12 @@
           <span>Open or create mead-helper.json. Changes save automatically while the app is open.</span>
         </span>
       </button>
+      <button type="button" data-storage-action="link" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M8 14l3 3 5-6"/></svg>
+        <span><strong>Link an existing file</strong>
+          <span>Choose mead-helper.json once. The app remembers it and saves changes automatically.</span>
+        </span>
+      </button>
       <button type="button" data-storage-action="open">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M12 18v-7m-3 3 3-3 3 3"/></svg>
         <span><strong>Open a shared file</strong>
@@ -55,7 +61,7 @@
   <input type="file" id="shared-file-input" accept=".json,application/json" hidden>
   <div class="app">
     <header class="app-header">
-      <h1>Mead Helper - v2.4.2</h1>
+      <h1>Mead Helper - v2.4.3</h1>
       <button id="theme-toggle" class="icon-button" aria-label="Open settings">
         <span class="settings-gear" aria-hidden="true"></span>
       </button>
@@ -64,9 +70,11 @@
     <section id="screen-home" class="screen active">
       <p id="storage-home-message" data-storage-message role="status" aria-live="polite"></p>
       <div class="storage-actions" id="file-shortcuts" hidden>
+        <button type="button" data-storage-action="sync" aria-describedby="file-label" hidden>Update file</button>
         <button type="button" data-storage-action="open">Open file</button>
         <button type="button" data-storage-action="save">Save to Files</button>
       </div>
+      <p id="file-label" hidden></p>
       <h2>Tools</h2>
       <div class="home-grid">
         <button class="home-button" data-target="screen-mead-recipe">Mead Recipe</button>
@@ -105,7 +113,8 @@
         <p data-storage-message role="status" aria-live="polite"></p>
         <div class="storage-actions">
           <button type="button" data-storage-action="folder" hidden>Choose a folder</button>
-          <button type="button" data-storage-action="sync" hidden>Check now</button>
+          <button type="button" data-storage-action="link" hidden>Link an existing file</button>
+          <button type="button" data-storage-action="sync" hidden>Update file</button>
           <button type="button" data-storage-action="open">Open file</button>
           <button type="button" data-storage-action="save">Save to Files</button>
           <button type="button" data-storage-action="local" hidden>Save on this device</button>
@@ -735,6 +744,13 @@
     <div class="version-history">
 
       <details class="version-details" open>
+        <summary>Version 2.4.3</summary>
+        <ul>
+          <li>Use Update file on Home to refresh your saved recipes and tables. Supported browsers remember a linked file or folder.</li>
+          <li>On iPhone, choose the file in Files. Matching copies open without a second prompt. Save to Files appears on Home after you edit.</li>
+        </ul>
+      </details>
+      <details class="version-details">
         <summary>Version 2.4.2</summary>
         <ul>
           <li>Fermentation graphs now mark your gravity readings, the ABV calculated from them and the initial yeast concentration.</li>
